@@ -34,6 +34,13 @@ class CyberpunkTheme:
         "#ff0088"
     ]
     
+    # 字体大小配置
+    FONT_SIZE_SMALL = "12px"
+    FONT_SIZE_NORMAL = "14px"
+    FONT_SIZE_LARGE = "16px"
+    FONT_SIZE_XLARGE = "18px"
+    FONT_SIZE_TITLE = "28px"
+    
     @staticmethod
     def get_stylesheet() -> str:
         """
@@ -43,29 +50,33 @@ class CyberpunkTheme:
             赛博朋克风格的Qt样式表字符串
         """
         return f"""
-        /* 全局样式 */
+        /* 全局样式 - 增大字体并确保DPI独立性 */
         QMainWindow, QWidget {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND};
             color: {CyberpunkTheme.COLOR_TEXT};
-            font-family: "Consolas", "Monaco", monospace;
-            font-size: 11px;
+            font-family: "Consolas", "Monaco", "Microsoft YaHei", monospace;
+            font-size: {CyberpunkTheme.FONT_SIZE_NORMAL};
         }}
         
         /* 分组框样式 - 赛博朋克风格 */
         QGroupBox {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_LIGHT};
-            border: 2px solid {CyberpunkTheme.COLOR_PRIMARY};
-            border-radius: 5px;
-            margin-top: 15px;
-            padding-top: 10px;
+            border: 3px solid {CyberpunkTheme.COLOR_PRIMARY};
+            border-radius: 8px;
+            margin-top: 20px;
+            padding-top: 15px;
+            padding-left: 10px;
+            padding-right: 10px;
+            padding-bottom: 10px;
             font-weight: bold;
+            font-size: {CyberpunkTheme.FONT_SIZE_LARGE};
             color: {CyberpunkTheme.COLOR_PRIMARY};
         }}
         
         QGroupBox::title {{
             subcontrol-origin: margin;
-            left: 10px;
-            padding: 0 5px;
+            left: 15px;
+            padding: 0 10px;
             background-color: {CyberpunkTheme.COLOR_BACKGROUND};
         }}
         
@@ -73,31 +84,36 @@ class CyberpunkTheme:
         QLabel {{
             color: {CyberpunkTheme.COLOR_TEXT};
             background-color: transparent;
+            font-size: {CyberpunkTheme.FONT_SIZE_NORMAL};
         }}
         
         QLabel[bright="true"] {{
             color: {CyberpunkTheme.COLOR_PRIMARY};
             font-weight: bold;
-            font-size: 14px;
+            font-size: {CyberpunkTheme.FONT_SIZE_LARGE};
         }}
         
         QLabel[dim="true"] {{
             color: {CyberpunkTheme.COLOR_TEXT_DIM};
+            font-size: {CyberpunkTheme.FONT_SIZE_SMALL};
         }}
         
-        /* 进度条样式 */
+        /* 进度条样式 - 增大高度并移除固定尺寸 */
         QProgressBar {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_DARK};
-            border: 1px solid {CyberpunkTheme.COLOR_BORDER};
-            border-radius: 3px;
+            border: 2px solid {CyberpunkTheme.COLOR_BORDER};
+            border-radius: 5px;
             text-align: center;
             color: {CyberpunkTheme.COLOR_TEXT};
             font-weight: bold;
+            font-size: {CyberpunkTheme.FONT_SIZE_NORMAL};
+            min-height: 20px;
+            max-height: 40px;
         }}
         
         QProgressBar::chunk {{
             background-color: {CyberpunkTheme.COLOR_PRIMARY};
-            border-radius: 2px;
+            border-radius: 3px;
         }}
         
         QProgressBar[warning="true"]::chunk {{
@@ -113,9 +129,10 @@ class CyberpunkTheme:
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_LIGHT};
             border: 2px solid {CyberpunkTheme.COLOR_PRIMARY};
             border-radius: 5px;
-            padding: 8px 16px;
+            padding: 10px 20px;
             color: {CyberpunkTheme.COLOR_PRIMARY};
             font-weight: bold;
+            font-size: {CyberpunkTheme.FONT_SIZE_NORMAL};
         }}
         
         QPushButton:hover {{
@@ -131,14 +148,14 @@ class CyberpunkTheme:
         /* 滚动条样式 */
         QScrollBar:vertical {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_DARK};
-            width: 12px;
-            border-radius: 6px;
+            width: 16px;
+            border-radius: 8px;
         }}
         
         QScrollBar::handle:vertical {{
             background-color: {CyberpunkTheme.COLOR_PRIMARY};
-            border-radius: 6px;
-            min-height: 30px;
+            border-radius: 8px;
+            min-height: 40px;
         }}
         
         QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
@@ -147,14 +164,14 @@ class CyberpunkTheme:
         
         QScrollBar:horizontal {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_DARK};
-            height: 12px;
-            border-radius: 6px;
+            height: 16px;
+            border-radius: 8px;
         }}
         
         QScrollBar::handle:horizontal {{
             background-color: {CyberpunkTheme.COLOR_PRIMARY};
-            border-radius: 6px;
-            min-width: 30px;
+            border-radius: 8px;
+            min-width: 40px;
         }}
         
         QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{
@@ -164,12 +181,13 @@ class CyberpunkTheme:
         /* 菜单样式 */
         QMenuBar {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_DARK};
-            border-bottom: 1px solid {CyberpunkTheme.COLOR_PRIMARY};
+            border-bottom: 2px solid {CyberpunkTheme.COLOR_PRIMARY};
+            font-size: {CyberpunkTheme.FONT_SIZE_NORMAL};
         }}
         
         QMenuBar::item {{
             background-color: transparent;
-            padding: 5px 12px;
+            padding: 8px 16px;
             color: {CyberpunkTheme.COLOR_TEXT};
         }}
         
@@ -181,10 +199,11 @@ class CyberpunkTheme:
         QMenu {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND};
             border: 2px solid {CyberpunkTheme.COLOR_PRIMARY};
+            font-size: {CyberpunkTheme.FONT_SIZE_NORMAL};
         }}
         
         QMenu::item {{
-            padding: 5px 30px;
+            padding: 8px 35px;
             color: {CyberpunkTheme.COLOR_TEXT};
         }}
         
@@ -196,20 +215,24 @@ class CyberpunkTheme:
         /* 状态栏样式 */
         QStatusBar {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_DARK};
-            border-top: 1px solid {CyberpunkTheme.COLOR_PRIMARY};
+            border-top: 2px solid {CyberpunkTheme.COLOR_PRIMARY};
             color: {CyberpunkTheme.COLOR_PRIMARY};
+            font-size: {CyberpunkTheme.FONT_SIZE_NORMAL};
+            min-height: 30px;
         }}
         
         /* 工具栏样式 */
         QToolBar {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_DARK};
-            border-bottom: 1px solid {CyberpunkTheme.COLOR_PRIMARY};
-            spacing: 5px;
+            border-bottom: 2px solid {CyberpunkTheme.COLOR_PRIMARY};
+            spacing: 8px;
+            min-height: 40px;
         }}
         
         /* 分割线样式 */
         QFrame[frameShape="4"], QFrame[frameShape="5"] {{
             color: {CyberpunkTheme.COLOR_PRIMARY};
+            border-width: 2px;
         }}
         """
     
