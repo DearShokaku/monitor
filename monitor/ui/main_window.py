@@ -1,10 +1,11 @@
 import sys
 from PyQt5.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
-    QGroupBox, QLabel, QProgressBar, QSplitter, QFrame
+    QGroupBox, QLabel, QProgressBar, QSplitter, QFrame,
+    QSizePolicy
 )
-from PyQt5.QtCore import QTimer, Qt, pyqtSignal, QObject
-from PyQt5.QtGui import QFont
+from PyQt5.QtCore import QTimer, Qt, pyqtSignal, QObject, QSize
+from PyQt5.QtGui import QFont, QResizeEvent
 
 from monitor.data_collector import SystemMonitor
 from monitor.ui.theme import CyberpunkTheme
@@ -19,6 +20,20 @@ class DataUpdateSignal(QObject):
 class MainWindow(QMainWindow):
     """主窗口 - 赛博朋克系统监视器"""
     
+    # 基础字体大小（基于1400x900的窗口大小）
+    BASE_WIDTH = 1400
+    BASE_HEIGHT = 900
+    
+    # 基础字体大小
+    BASE_TITLE_FONT = 36
+    BASE_GROUP_TITLE = 24
+    BASE_LABEL_LARGE = 24
+    BASE_LABEL_MEDIUM = 22
+    BASE_LABEL_SMALL = 20
+    
+    # 基础进度条高度
+    BASE_PROGRESS_HEIGHT = 40
+    
     def __init__(self):
         """初始化主窗口"""
         super().__init__()
@@ -29,6 +44,9 @@ class MainWindow(QMainWindow):
         # 初始化数据更新信号
         self.data_signal = DataUpdateSignal()
         self.data_signal.update_signal.connect(self.on_data_updated)
+        
+        # 存储所有标签以便动态调整字体
+        self.all_labels = []
         
         # 设置窗口属性
         self.setWindowTitle("赛博朋克系统监视器")
@@ -49,27 +67,145 @@ class MainWindow(QMainWindow):
         # 状态栏
         self.statusBar().showMessage("系统监视器运行中...")
     
+    def get_scale_factor(self) -> float:
+        """
+        计算当前窗口大小相对于基础大小的缩放因子
+        
+        Returns:
+            缩放因子
+        """
+        current_width = self.width()
+        current_height = self.height()
+        
+        # 计算宽度和高度的缩放比例，取较小的那个
+        width_scale = current_width / self.BASE_WIDTH
+        height_scale = current_height / self.BASE_HEIGHT
+        
+        # 限制缩放范围，防止文字过大或过小
+        scale = min(width_scale, height_scale)
+        scale = max(0.7, min(scale, 2.0))
+        
+        return scale
+    
+    def get_scaled_font_size(self, base_size: int) -> int:
+        """
+        根据缩放因子计算字体大小
+        
+        Args:
+            base_size: 基础字体大小
+            
+        Returns:
+            缩放后的字体大小
+        """
+        scale = self.get_scale_factor()
+        return int(base_size * scale)
+    
+    def get_scaled_progress_height(self) -> int:
+        """
+        根据缩放因子计算进度条高度
+        
+        Returns:
+            缩放后的进度条高度
+        """
+        scale = self.get_scale_factor()
+        return int(self.BASE_PROGRESS_HEIGHT * scale)
+    
+    def update_font_sizes(self):
+        """更新所有标签的字体大小"""
+        scale = self.get_scale_factor()
+        
+        # 更新标题标签
+        if hasattr(self, 'title_label'):
+            font_size = self.get_scaled_font_size(self.BASE_TITLE_FONT)
+            self.title_label.setStyleSheet(f"""
+                font-size: {font_size}px;
+                font-weight: bold;
+                color: {CyberpunkTheme.COLOR_PRIMARY};
+                padding: {int(15 * scale)}px;
+            """)
+        
+        # 更新数据面板标签
+        if hasattr(self, 'cpu_total_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_LARGE)
+            self.cpu_total_label.setStyleSheet(f"font-size: {font_size}px; font-weight: bold; color: {CyberpunkTheme.COLOR_PRIMARY};")
+        
+        if hasattr(self, 'cpu_cores_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_SMALL)
+            self.cpu_cores_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
+        
+        if hasattr(self, 'memory_usage_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_LARGE)
+            self.memory_usage_label.setStyleSheet(f"font-size: {font_size}px; font-weight: bold; color: {CyberpunkTheme.COLOR_SECONDARY};")
+        
+        if hasattr(self, 'memory_detail_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_SMALL)
+            self.memory_detail_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
+        
+        if hasattr(self, 'network_upload_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_MEDIUM)
+            self.network_upload_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_ACCENT};")
+        
+        if hasattr(self, 'network_download_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_MEDIUM)
+            self.network_download_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_PRIMARY};")
+        
+        if hasattr(self, 'network_total_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_SMALL)
+            self.network_total_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
+        
+        if hasattr(self, 'gpu_name_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_SMALL)
+            self.gpu_name_label.setStyleSheet(f"font-size: {font_size}px; font-weight: bold; color: {CyberpunkTheme.COLOR_TEXT};")
+        
+        if hasattr(self, 'gpu_load_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_MEDIUM)
+            self.gpu_load_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_SECONDARY};")
+        
+        if hasattr(self, 'gpu_vram_label'):
+            font_size = self.get_scaled_font_size(self.BASE_LABEL_SMALL)
+            self.gpu_vram_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
+        
+        # 更新进度条高度
+        if hasattr(self, 'cpu_progress'):
+            height = self.get_scaled_progress_height()
+            self.cpu_progress.setMinimumHeight(height)
+        
+        if hasattr(self, 'memory_progress'):
+            height = self.get_scaled_progress_height()
+            self.memory_progress.setMinimumHeight(height)
+    
+    def resizeEvent(self, event: QResizeEvent):
+        """
+        窗口大小改变事件
+        
+        Args:
+            event: 调整大小事件
+        """
+        super().resizeEvent(event)
+        # 动态更新字体大小和组件尺寸
+        self.update_font_sizes()
+    
     def _create_ui(self):
         """创建UI界面"""
         # 中心部件
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
         
-        # 主布局
+        # 主布局 - 增加间距防止文字重叠
         main_layout = QVBoxLayout(central_widget)
-        main_layout.setSpacing(10)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setSpacing(20)
+        main_layout.setContentsMargins(20, 20, 20, 20)
         
         # 标题栏
-        title_label = QLabel("赛博朋克系统监视器")
-        title_label.setStyleSheet(f"""
-            font-size: 24px;
+        self.title_label = QLabel("赛博朋克系统监视器")
+        self.title_label.setStyleSheet(f"""
+            font-size: 36px;
             font-weight: bold;
             color: {CyberpunkTheme.COLOR_PRIMARY};
-            padding: 10px;
+            padding: 15px;
         """)
-        title_label.setAlignment(Qt.AlignCenter)
-        main_layout.addWidget(title_label)
+        self.title_label.setAlignment(Qt.AlignCenter)
+        main_layout.addWidget(self.title_label)
         
         # 分割线
         line = QFrame()
@@ -113,22 +249,24 @@ class MainWindow(QMainWindow):
         """
         panel = QWidget()
         layout = QHBoxLayout(panel)
-        layout.setSpacing(15)
+        layout.setSpacing(25)  # 增加组之间的间距
         
         # CPU信息组
         cpu_group = QGroupBox("CPU")
         cpu_layout = QVBoxLayout(cpu_group)
+        cpu_layout.setSpacing(15)  # 增加组内元素间距
+        cpu_layout.setContentsMargins(20, 25, 20, 20)  # 增加组内边距
         
         self.cpu_total_label = QLabel("整体使用率: 0%")
-        self.cpu_total_label.setStyleSheet(f"font-size: 14px; font-weight: bold; color: {CyberpunkTheme.COLOR_PRIMARY};")
+        self.cpu_total_label.setStyleSheet(f"font-size: 24px; font-weight: bold; color: {CyberpunkTheme.COLOR_PRIMARY};")
         
         self.cpu_cores_label = QLabel("核心数: 0")
-        self.cpu_cores_label.setStyleSheet(f"color: {CyberpunkTheme.COLOR_TEXT_DIM};")
+        self.cpu_cores_label.setStyleSheet(f"font-size: 20px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
         
         self.cpu_progress = QProgressBar()
         self.cpu_progress.setRange(0, 100)
         self.cpu_progress.setValue(0)
-        self.cpu_progress.setFixedHeight(25)
+        self.cpu_progress.setMinimumHeight(40)
         
         cpu_layout.addWidget(self.cpu_total_label)
         cpu_layout.addWidget(self.cpu_cores_label)
@@ -137,17 +275,19 @@ class MainWindow(QMainWindow):
         # 内存信息组
         memory_group = QGroupBox("内存")
         memory_layout = QVBoxLayout(memory_group)
+        memory_layout.setSpacing(15)
+        memory_layout.setContentsMargins(20, 25, 20, 20)
         
         self.memory_usage_label = QLabel("使用率: 0%")
-        self.memory_usage_label.setStyleSheet(f"font-size: 14px; font-weight: bold; color: {CyberpunkTheme.COLOR_SECONDARY};")
+        self.memory_usage_label.setStyleSheet(f"font-size: 24px; font-weight: bold; color: {CyberpunkTheme.COLOR_SECONDARY};")
         
         self.memory_detail_label = QLabel("0GB / 0GB")
-        self.memory_detail_label.setStyleSheet(f"color: {CyberpunkTheme.COLOR_TEXT_DIM};")
+        self.memory_detail_label.setStyleSheet(f"font-size: 20px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
         
         self.memory_progress = QProgressBar()
         self.memory_progress.setRange(0, 100)
         self.memory_progress.setValue(0)
-        self.memory_progress.setFixedHeight(25)
+        self.memory_progress.setMinimumHeight(40)
         
         memory_layout.addWidget(self.memory_usage_label)
         memory_layout.addWidget(self.memory_detail_label)
@@ -156,15 +296,17 @@ class MainWindow(QMainWindow):
         # 网络信息组
         network_group = QGroupBox("网络")
         network_layout = QVBoxLayout(network_group)
+        network_layout.setSpacing(15)
+        network_layout.setContentsMargins(20, 25, 20, 20)
         
         self.network_upload_label = QLabel("上传: 0.00 MB/s")
-        self.network_upload_label.setStyleSheet(f"font-size: 13px; color: {CyberpunkTheme.COLOR_ACCENT};")
+        self.network_upload_label.setStyleSheet(f"font-size: 22px; color: {CyberpunkTheme.COLOR_ACCENT};")
         
         self.network_download_label = QLabel("下载: 0.00 MB/s")
-        self.network_download_label.setStyleSheet(f"font-size: 13px; color: {CyberpunkTheme.COLOR_PRIMARY};")
+        self.network_download_label.setStyleSheet(f"font-size: 22px; color: {CyberpunkTheme.COLOR_PRIMARY};")
         
         self.network_total_label = QLabel("总计: ↑0.00GB / ↓0.00GB")
-        self.network_total_label.setStyleSheet(f"color: {CyberpunkTheme.COLOR_TEXT_DIM};")
+        self.network_total_label.setStyleSheet(f"font-size: 20px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
         
         network_layout.addWidget(self.network_upload_label)
         network_layout.addWidget(self.network_download_label)
@@ -173,18 +315,20 @@ class MainWindow(QMainWindow):
         # GPU信息组
         gpu_group = QGroupBox("GPU")
         gpu_layout = QVBoxLayout(gpu_group)
+        gpu_layout.setSpacing(15)
+        gpu_layout.setContentsMargins(20, 25, 20, 20)
         
         self.gpu_name_label = QLabel("检测中...")
-        self.gpu_name_label.setStyleSheet(f"font-size: 13px; font-weight: bold; color: {CyberpunkTheme.COLOR_TEXT};")
+        self.gpu_name_label.setStyleSheet(f"font-size: 20px; font-weight: bold; color: {CyberpunkTheme.COLOR_TEXT};")
         
         self.gpu_load_label = QLabel("使用率: 0%")
-        self.gpu_load_label.setStyleSheet(f"font-size: 13px; color: {CyberpunkTheme.COLOR_SECONDARY};")
+        self.gpu_load_label.setStyleSheet(f"font-size: 22px; color: {CyberpunkTheme.COLOR_SECONDARY};")
         
         self.gpu_vram_label = QLabel("VRAM: 0GB / 0GB (0%)")
-        self.gpu_vram_label.setStyleSheet(f"font-size: 13px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
+        self.gpu_vram_label.setStyleSheet(f"font-size: 20px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
         
         self.gpu_temp_label = QLabel("温度: 0°C")
-        self.gpu_temp_label.setStyleSheet(f"font-size: 13px; color: {CyberpunkTheme.COLOR_WARNING};")
+        self.gpu_temp_label.setStyleSheet(f"font-size: 22px; color: {CyberpunkTheme.COLOR_WARNING};")
         
         gpu_layout.addWidget(self.gpu_name_label)
         gpu_layout.addWidget(self.gpu_load_label)
@@ -323,13 +467,14 @@ class MainWindow(QMainWindow):
         self.gpu_vram_label.setText(f"VRAM: {memory_used}GB / {memory_total}GB ({memory_percent}%)")
         self.gpu_temp_label.setText(f"温度: {temperature}°C")
         
-        # 根据温度设置颜色
+        # 根据温度设置颜色，使用动态字体大小
+        font_size = self.get_scaled_font_size(self.BASE_LABEL_MEDIUM)
         if temperature >= 85:
-            self.gpu_temp_label.setStyleSheet(f"font-size: 13px; color: {CyberpunkTheme.COLOR_DANGER}; font-weight: bold;")
+            self.gpu_temp_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_DANGER}; font-weight: bold;")
         elif temperature >= 75:
-            self.gpu_temp_label.setStyleSheet(f"font-size: 13px; color: {CyberpunkTheme.COLOR_WARNING};")
+            self.gpu_temp_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_WARNING};")
         else:
-            self.gpu_temp_label.setStyleSheet(f"font-size: 13px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
+            self.gpu_temp_label.setStyleSheet(f"font-size: {font_size}px; color: {CyberpunkTheme.COLOR_TEXT_DIM};")
     
     def closeEvent(self, event):
         """窗口关闭事件"""

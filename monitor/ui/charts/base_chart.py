@@ -43,7 +43,7 @@ class BaseChart(QWidget):
         self.plot_widget.setTitle(
             self.title,
             color=CyberpunkTheme.COLOR_PRIMARY,
-            size="12pt",
+            size="20pt",
             bold=True
         )
         
@@ -51,24 +51,36 @@ class BaseChart(QWidget):
         axis_color = CyberpunkTheme.COLOR_TEXT_DIM
         label_color = CyberpunkTheme.COLOR_TEXT
         
+        # 设置坐标轴标签字体大小
+        label_style = {'color': label_color, 'font-size': '18pt'}
+        tick_font = QFont("Consolas", 14)
+        
         # 底部X轴（时间）
-        self.plot_widget.setLabel("bottom", "时间 (秒前)", color=label_color)
+        self.plot_widget.setLabel("bottom", "时间 (秒前)", **label_style)
         self.plot_widget.getAxis("bottom").setPen(axis_color)
         self.plot_widget.getAxis("bottom").setTextPen(label_color)
+        self.plot_widget.getAxis("bottom").setTickFont(tick_font)
         
         # 左侧Y轴
-        self.plot_widget.setLabel("left", "使用率 (%)", color=label_color)
+        self.plot_widget.setLabel("left", "使用率 (%)", **label_style)
         self.plot_widget.getAxis("left").setPen(axis_color)
         self.plot_widget.getAxis("left").setTextPen(label_color)
+        self.plot_widget.getAxis("left").setTickFont(tick_font)
         
-        # 设置Y轴范围
-        self.plot_widget.setYRange(0, 100)
+        # 设置Y轴范围并锁定
+        self.plot_widget.setYRange(0, 100, padding=0)
+        self.plot_widget.setLimits(yMin=0, yMax=100)
+        
+        # 禁用鼠标滚轮缩放，防止缩放导致负值
+        self.plot_widget.setMouseEnabled(x=False, y=False)
         
         # 显示网格
         self.plot_widget.showGrid(x=True, y=True, alpha=0.3)
         
-        # 添加图例
-        self.plot_widget.addLegend(offset=(-10, 10))
+        # 添加图例，设置更大的字体
+        legend = self.plot_widget.addLegend(offset=(-10, 10))
+        if legend:
+            legend.setLabelTextSize('14pt')
         
         # 启用抗锯齿
         self.plot_widget.setAntialiasing(True)

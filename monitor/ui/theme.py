@@ -48,7 +48,7 @@ class CyberpunkTheme:
             background-color: {CyberpunkTheme.COLOR_BACKGROUND};
             color: {CyberpunkTheme.COLOR_TEXT};
             font-family: "Consolas", "Monaco", monospace;
-            font-size: 11px;
+            font-size: 20px;
         }}
         
         /* 分组框样式 - 赛博朋克风格 */
@@ -56,17 +56,19 @@ class CyberpunkTheme:
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_LIGHT};
             border: 2px solid {CyberpunkTheme.COLOR_PRIMARY};
             border-radius: 5px;
-            margin-top: 15px;
-            padding-top: 10px;
+            margin-top: 25px;
+            padding-top: 15px;
             font-weight: bold;
             color: {CyberpunkTheme.COLOR_PRIMARY};
+            font-size: 22px;
         }}
         
         QGroupBox::title {{
             subcontrol-origin: margin;
-            left: 10px;
-            padding: 0 5px;
+            left: 15px;
+            padding: 0 10px;
             background-color: {CyberpunkTheme.COLOR_BACKGROUND};
+            font-size: 24px;
         }}
         
         /* 标签样式 */
@@ -78,7 +80,7 @@ class CyberpunkTheme:
         QLabel[bright="true"] {{
             color: {CyberpunkTheme.COLOR_PRIMARY};
             font-weight: bold;
-            font-size: 14px;
+            font-size: 26px;
         }}
         
         QLabel[dim="true"] {{
@@ -88,16 +90,18 @@ class CyberpunkTheme:
         /* 进度条样式 */
         QProgressBar {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_DARK};
-            border: 1px solid {CyberpunkTheme.COLOR_BORDER};
-            border-radius: 3px;
+            border: 2px solid {CyberpunkTheme.COLOR_BORDER};
+            border-radius: 5px;
             text-align: center;
             color: {CyberpunkTheme.COLOR_TEXT};
             font-weight: bold;
+            font-size: 18px;
+            min-height: 35px;
         }}
         
         QProgressBar::chunk {{
             background-color: {CyberpunkTheme.COLOR_PRIMARY};
-            border-radius: 2px;
+            border-radius: 3px;
         }}
         
         QProgressBar[warning="true"]::chunk {{
@@ -131,14 +135,14 @@ class CyberpunkTheme:
         /* 滚动条样式 */
         QScrollBar:vertical {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_DARK};
-            width: 12px;
-            border-radius: 6px;
+            width: 20px;
+            border-radius: 10px;
         }}
         
         QScrollBar::handle:vertical {{
             background-color: {CyberpunkTheme.COLOR_PRIMARY};
-            border-radius: 6px;
-            min-height: 30px;
+            border-radius: 10px;
+            min-height: 50px;
         }}
         
         QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
@@ -147,14 +151,14 @@ class CyberpunkTheme:
         
         QScrollBar:horizontal {{
             background-color: {CyberpunkTheme.COLOR_BACKGROUND_DARK};
-            height: 12px;
-            border-radius: 6px;
+            height: 20px;
+            border-radius: 10px;
         }}
         
         QScrollBar::handle:horizontal {{
             background-color: {CyberpunkTheme.COLOR_PRIMARY};
-            border-radius: 6px;
-            min-width: 30px;
+            border-radius: 10px;
+            min-width: 50px;
         }}
         
         QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{

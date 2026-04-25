@@ -28,6 +28,8 @@ class NetworkChart(BaseChart):
         # 修改Y轴标签和范围
         self.plot_widget.setLabel("left", "速率 (MB/s)", color=CyberpunkTheme.COLOR_TEXT)
         self.plot_widget.setYRange(0, 10)  # 默认0-10 MB/s，会动态调整
+        # 设置Y轴限制，防止出现负值
+        self.plot_widget.setLimits(yMin=0)
     
     def update_data(self, data: dict):
         """

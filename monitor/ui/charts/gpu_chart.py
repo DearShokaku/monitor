@@ -1,6 +1,7 @@
 import numpy as np
 import pyqtgraph as pg
 from PyQt5.QtWidgets import QWidget
+from PyQt5.QtCore import Qt
 from monitor.ui.charts.base_chart import BaseChart
 from monitor.ui.theme import CyberpunkTheme
 
@@ -22,9 +23,46 @@ class GPUChart(BaseChart):
         self.vram_data = {}  # 存储每个GPU的VRAM数据
         self.gpu_curves = {}  # 存储每个GPU的使用率曲线
         self.vram_curves = {}  # 存储每个GPU的VRAM曲线
+        self.first_gpu_added = False  # 标记是否已添加第一个GPU到图例
         
         # 修改Y轴标签
         self.plot_widget.setLabel("left", "使用率 (%)", color=CyberpunkTheme.COLOR_TEXT)
+    
+    def _create_gpu_curve(self, name: str, color: str = None, width: int = 1, show_in_legend: bool = False) -> pg.PlotDataItem:
+        """
+        创建GPU曲线
+        
+        Args:
+            name: 曲线名称
+            color: 曲线颜色
+            width: 线宽
+            show_in_legend: 是否显示在图例中
+            
+        Returns:
+            曲线对象
+        """
+        if color is None:
+            color = CyberpunkTheme.COLOR_PRIMARY
+        
+        if show_in_legend:
+            # 显示在图例中
+            curve = self.plot_widget.plot(
+                name=name,
+                pen=pg.mkPen(color=color, width=width, style=Qt.SolidLine),
+                shadowPen=pg.mkPen(color=color, width=width * 2, alpha=50),
+                fillLevel=-0.3,
+                brush=pg.mkBrush(color=color, alpha=30)
+            )
+        else:
+            # 不显示在图例中
+            curve = self.plot_widget.plot(
+                pen=pg.mkPen(color=color, width=width, style=Qt.SolidLine),
+                shadowPen=pg.mkPen(color=color, width=width * 2, alpha=30),
+                fillLevel=-0.3,
+                brush=pg.mkBrush(color=color, alpha=15)
+            )
+        
+        return curve
     
     def update_data(self, data: list):
         """
@@ -45,24 +83,34 @@ class GPUChart(BaseChart):
             gpu_load = gpu_info.get("load", 0)
             vram_percent = gpu_info.get("memory_percent", 0)
             
-            # GPU使用率曲线名称
-            gpu_curve_name = f"{gpu_name} - 使用率"
-            # VRAM使用率曲线名称
-            vram_curve_name = f"{gpu_name} - VRAM"
-            
             # 初始化GPU数据
             if gpu_id not in self.gpu_data:
                 self.gpu_data[gpu_id] = np.zeros(self.max_data_points)
                 # 使用不同的颜色
                 color = CyberpunkTheme.get_chart_colors(gpu_id + 1)[-1]
-                self.gpu_curves[gpu_id] = self._create_curve(gpu_curve_name, color, width=2)
+                # 只有第一个GPU显示在图例中，避免图例过多
+                show_legend = not self.first_gpu_added
+                if show_legend:
+                    self.first_gpu_added = True
+                self.gpu_curves[gpu_id] = self._create_gpu_curve(
+                    f"{gpu_name} - 使用率", 
+                    color, 
+                    width=2 if show_legend else 1,
+                    show_in_legend=show_legend
+                )
             
             # 初始化VRAM数据
             if gpu_id not in self.vram_data:
                 self.vram_data[gpu_id] = np.zeros(self.max_data_points)
                 # 使用稍暗的颜色表示VRAM
                 color = CyberpunkTheme.get_chart_colors(gpu_id + 5)[-1]
-                self.vram_curves[gpu_id] = self._create_curve(vram_curve_name, color, width=2)
+                # VRAM曲线不显示在图例中，避免图例过多
+                self.vram_curves[gpu_id] = self._create_gpu_curve(
+                    f"{gpu_name} - VRAM", 
+                    color, 
+                    width=1,
+                    show_in_legend=False
+                )
             
             # 更新GPU使用率数据
             self.gpu_data[gpu_id] = np.roll(self.gpu_data[gpu_id], -1)
